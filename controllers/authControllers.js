@@ -43,27 +43,27 @@ module.exports.auth = async (req, res) => {
     if (token) {
       jwt.verify(token, process.env.SECRET_KEY, async (err, decodedToken) => {
         if (err) {
-          res.status(100).json({ msg: "Proceed to login" });
+          res.status(401).json({ msg: "Proceed to login" });
         } else {
           const admin = await Admin.findById(decodedToken.id);
           const patient = await Patient.findById(decodedToken.id);
           const doctor = await Doctor.findById(decodedToken.id);
           if (admin) {
             res.status(200).json({ msg: "Admin Login Found" });
-          }
-          if (patient) {
+          } else if (patient) {
             res.status(200).json({ msg: "Patient Login Found" });
-          }
-          if (doctor) {
+          } else if (doctor) {
             res.status(200).json({ msg: "Doctor Login Found" });
+          } else {
+            res.status(401).json({ msg: "Invalid token" });
           }
         }
       });
     } else {
-      res.status(100).json({ msg: "Proceed to login" });
+      res.status(401).json({ msg: "Proceed to login" });
     }
   } else {
-    res.status(100).json({ msg: "Proceed to login" });
+    res.status(401).json({ msg: "Proceed to login" });
   }
 };
 
